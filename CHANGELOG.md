@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/diplodoc-platform/html-extension/compare/v2.9.15...v3.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **html:** support Transform 5 and Markdown-it 15
+
+### Features
+
+* **html:** support Transform 5 and Markdown-it 15 ([c6123b2](https://github.com/diplodoc-platform/html-extension/commit/c6123b23c609dd48ecc98dc52389a2c0a2f27883))
+
 ## [2.9.15](https://github.com/diplodoc-platform/html-extension/compare/v2.9.14...v2.9.15) (2026-10-28)
 
 
