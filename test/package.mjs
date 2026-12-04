@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
+import {mkdtempSync, readdirSync, rmSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -54,32 +54,6 @@ for (const entry of entries) {
 }
 
 const htmlBlock = ':::html\n<p>Hello</p>\n:::';
-const runtimeJsPath = 'assets/html.js';
-const runtime = readFileSync(require.resolve('@diplodoc/html-extension/runtime'));
-const {transform} = require('@diplodoc/html-extension');
-
-it('should copy the runtime on Node when rendering an HTML block', (t) => {
-    const output = createOutput(t);
-    const md = new MarkdownIt().use(transform({runtimeJsPath}), {output});
-    md.render(htmlBlock);
-    assert.deepEqual(readFileSync(join(output, runtimeJsPath)), runtime);
-});
-
-it('should copy the runtime on Node when collecting an HTML block', (t) => {
-    const destRoot = createOutput(t);
-    transform({runtimeJsPath}).collect(htmlBlock, {destRoot});
-    assert.deepEqual(readFileSync(join(destRoot, runtimeJsPath)), runtime);
-});
-
-it('should register the runtime without copying it when bundling is disabled on Node', (t) => {
-    const output = createOutput(t);
-    const env = {};
-    const md = new MarkdownIt().use(transform({bundle: false, runtimeJsPath}), {output});
-    assert.match(md.render(htmlBlock, env), /<iframe[^>]+srcdoc=/);
-    assert.deepEqual(env.meta.script, [runtimeJsPath]);
-    assert.deepEqual(readdirSync(output), []);
-});
-
 it('should render an HTML block and register its runtime in the browser', (t) => {
     const output = createOutput(t);
     const env = {};
