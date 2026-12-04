@@ -35,7 +35,8 @@
   "exports": {
     ".": {
       "types": "./build/plugin/index.d.ts",
-      "default": "./build/plugin/index.js"
+      "node": "./build/plugin/index.js",
+      "default": "./build/plugin/index.mjs"
     },
     "./runtime": {
       "types": "./build/runtime/index.d.ts",
@@ -54,7 +55,8 @@
     },
     "./transform-host": {
       "types": "./build/plugin/index.d.ts",
-      "default": "./build/plugin/index.js"
+      "node": "./build/plugin/index.js",
+      "default": "./build/plugin/index.mjs"
     }
   },
   "homepage": "https://diplodoc.com/",
@@ -71,6 +73,7 @@
     "build:declarations": "tsc --project tsconfig.publish.json --emitDeclarationOnly --outDir ./build",
     "prepublishOnly": "npm run lint && npm run test && npm run build",
     "test": "vitest run",
+    "test:package": "node --test test/package.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p . --noEmit",

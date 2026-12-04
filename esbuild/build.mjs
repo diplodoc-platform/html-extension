@@ -42,15 +42,27 @@ build({
     format: 'cjs',
 });
 
-build({
+const plugin = {
     ...common,
-    entryPoints: ['src/plugin/index.ts'],
-    outfile: 'build/plugin/index.js',
-    platform: 'node',
     packages: 'external',
     define: {
         PACKAGE: JSON.stringify(pkg.name),
     },
+};
+
+build({
+    ...plugin,
+    entryPoints: ['src/plugin/index-node.ts'],
+    outfile: 'build/plugin/index.js',
+    platform: 'node',
+});
+
+build({
+    ...plugin,
+    entryPoints: ['src/plugin/index.mts'],
+    outfile: 'build/plugin/index.mjs',
+    platform: 'browser',
+    format: 'esm',
 });
 
 build({
