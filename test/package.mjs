@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync, readdirSync, rmSync} from 'node:fs';
+import {existsSync, mkdtempSync, readdirSync, rmSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -7,7 +7,11 @@ import {it} from 'node:test';
 import MarkdownIt from 'markdown-it';
 import {build} from '@diplodoc/infra/esbuild';
 
-import htmlExtension, {transform as browserTransform} from '../build/plugin/index.mjs';
+const browserEntryUrl = new URL('../build/plugin/index.mjs', import.meta.url);
+if (!existsSync(browserEntryUrl) || !existsSync(new URL('./index.js', browserEntryUrl))) {
+    throw new Error('Plugin build missing. Run "npm run build" before running the package tests.');
+}
+const {default: htmlExtension, transform: browserTransform} = await import(browserEntryUrl.href);
 
 const require = createRequire(import.meta.url);
 const entries = ['@diplodoc/html-extension', '@diplodoc/html-extension/transform-host'];

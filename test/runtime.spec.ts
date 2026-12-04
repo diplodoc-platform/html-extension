@@ -1,3 +1,5 @@
+import type * as nodePlugin from '../src/plugin/index-node';
+
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, readdirSync, rmSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -11,9 +13,9 @@ const htmlBlock = ':::html\n<p>Hello</p>\n:::';
 const runtimeJsPath = 'assets/html.js';
 // The Node plugin copies the built runtime next to its entry.
 execFileSync(process.execPath, ['esbuild/build.mjs']);
-const {transform} = require('@diplodoc/html-extension');
+const {transform}: typeof nodePlugin = require('@diplodoc/html-extension');
 const runtime = readFileSync(require.resolve('@diplodoc/html-extension/runtime'));
-let output;
+let output: string;
 
 beforeEach(() => {
     output = mkdtempSync(join(tmpdir(), 'html-extension-'));
@@ -37,6 +39,6 @@ it('should register the runtime without copying it when bundling is disabled on 
     const env = {};
     const md = new MarkdownIt().use(transform({bundle: false, runtimeJsPath}), {output});
     expect(md.render(htmlBlock, env)).toMatch(/<iframe[^>]+srcdoc=/);
-    expect(env.meta.script).toEqual([runtimeJsPath]);
+    expect(env).toHaveProperty('meta.script', [runtimeJsPath]);
     expect(readdirSync(output)).toEqual([]);
 });
