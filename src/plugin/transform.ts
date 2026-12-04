@@ -1,14 +1,13 @@
-import type MarkdownItConstructor from 'markdown-it';
-import type {MarkdownIt} from 'markdown-it';
+import type {copyRuntimeFiles} from './copyRuntimeFiles';
 import type {BaseTarget, EmbeddingMode, Sanitize, SanitizeConfig, StylesObject} from '../types';
 
 import {directiveParser, registerContainerDirective} from '@diplodoc/directive';
+import MdIt, {type MarkdownIt} from 'markdown-it';
 
 import {ISOLATED_TOKEN_TYPE, SHADOW_TOKEN_TYPE, SRCDOC_TOKEN_TYPE} from '../constants';
 import {htmlBlockDefaultSanitizer} from '../utils/sanitize';
 
-import {addHiddenProperty, dynrequire, getStyles} from './utils';
-import {copyRuntimeFiles} from './copyRuntimeFiles';
+import {addHiddenProperty, getStyles} from './utils';
 import {makeIsolatedModeEmbedRenderRule} from './renderers/isolated';
 import {makeShadowModeEmbedRenderRule} from './renderers/shadow';
 import {makeSrcdocModeEmbedRenderRule} from './renderers/srcdoc';
@@ -63,16 +62,14 @@ const concatStylesIncludeDirectives = (content: string, styles?: string | Styles
     return content;
 };
 
-type RegisterTransformOptions = Pick<
-    PluginOptions,
-    'runtimeJsPath' | 'bundle' | 'embeddingMode'
-> & {
+type RegisterTransformOptions = Pick<PluginOptions, 'runtimeJsPath' | 'embeddingMode'> & {
     output: string;
+    onBundle?: typeof copyRuntimeFiles;
 };
 
 const registerTransform = (
     md: MarkdownIt,
-    {embeddingMode, runtimeJsPath, output, bundle}: RegisterTransformOptions,
+    {embeddingMode, runtimeJsPath, output, onBundle}: RegisterTransformOptions,
 ) => {
     md.use(directiveParser());
 
@@ -93,34 +90,40 @@ const registerTransform = (
             }
 
             const {bundled} = addHiddenProperty(env, 'bundled', new Set<string>());
-            if (bundle) {
-                copyRuntimeFiles({runtimeJsPath, output}, bundled);
-            }
+            onBundle?.({runtimeJsPath, output}, bundled);
 
             return true;
         },
     });
 };
 
-export function transform({
-    embeddingMode = 'srcdoc',
-    runtimeJsPath = '_assets/html-extension.js',
-    containerClasses = '',
-    bundle = true,
-    isolatedSandboxHost,
-    sanitize = htmlBlockDefaultSanitizer,
-    styles,
-    baseTarget = '_parent',
-    head: headContent,
-    sandbox,
-}: Partial<PluginOptions> = emptyOptions) {
+export function transform(options?: Partial<PluginOptions>) {
+    return createTransform(options);
+}
+
+export function createTransform(
+    {
+        embeddingMode = 'srcdoc',
+        runtimeJsPath = '_assets/html-extension.js',
+        containerClasses = '',
+        bundle = true,
+        isolatedSandboxHost,
+        sanitize = htmlBlockDefaultSanitizer,
+        styles,
+        baseTarget = '_parent',
+        head: headContent,
+        sandbox,
+    }: Partial<PluginOptions> = emptyOptions,
+    copyRuntime?: typeof copyRuntimeFiles,
+) {
+    const onBundle = bundle ? copyRuntime : undefined;
     const sanitizeHead = typeof sanitize === 'function' ? sanitize : sanitize?.head;
     const sanitizeBody = typeof sanitize === 'function' ? sanitize : sanitize?.body;
 
     const plugin: TransformPlugin = (md, options) => {
         const {output = '.'} = options || {};
 
-        registerTransform(md, {embeddingMode, runtimeJsPath, bundle, output});
+        registerTransform(md, {embeddingMode, runtimeJsPath, onBundle, output});
 
         md.renderer.rules[SRCDOC_TOKEN_TYPE] = makeSrcdocModeEmbedRenderRule({
             containerClassNames: containerClasses,
@@ -168,12 +171,11 @@ export function transform({
 
     return Object.assign(plugin, {
         collect(input: string, {destRoot}: {destRoot: string}) {
-            const MdIt: typeof MarkdownItConstructor = dynrequire('markdown-it');
-            const md = new MdIt().use((md: MarkdownIt) => {
+            const md = new MdIt().use((md) => {
                 registerTransform(md, {
                     embeddingMode,
                     runtimeJsPath,
-                    bundle,
+                    onBundle,
                     output: destRoot,
                 });
             });
