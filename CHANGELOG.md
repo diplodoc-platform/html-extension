@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/diplodoc-platform/html-extension/compare/v3.0.0...v3.0.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **plugin:** use an ESM entry for browser builds ([#164](https://github.com/diplodoc-platform/html-extension/issues/164)) ([cae7ea6](https://github.com/diplodoc-platform/html-extension/commit/cae7ea61a97b808abee51ecdbb05562901a27800))
+
 ## [3.0.0](https://github.com/diplodoc-platform/html-extension/compare/v2.9.15...v3.0.0) (2026-12-02)
 
 
