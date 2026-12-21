@@ -123,6 +123,6 @@
   },
   "dependencies": {
     "@diplodoc/directive": "^1.0.0",
-    "parse5": "^7.3.0"
+    "parse5": "^8.1.1"
   }
 }
